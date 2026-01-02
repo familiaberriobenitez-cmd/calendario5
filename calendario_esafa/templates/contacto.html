@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Contacto con Calendario</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        #reloj { font-weight: bold; font-size: 1.2em; }
+        #calendario { margin-top: 20px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #444; padding: 5px; text-align: center; }
+        th { background-color: #555; color: white; }
+        td { height: 50px; }
+        .hoy { background-color: #f39c12; color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Contacto</h1>
+        <nav>
+            <a href="/">Inicio</a> |
+            <a href="/contacto">Contacto</a>
+        </nav>
+    </header>
+
+    <main>
+        <p>Rellena el formulario y nos pondremos en contacto contigo.</p>
+
+        <!-- RELOJ -->
+        <h3>Hora actual: <span id="reloj">--:--:--</span></h3>
+
+        <!-- CALENDARIO -->
+        <div id="calendario"></div>
+
+        <form action="/enviar" method="post">
+            <label for="nombre">Nombre:</label><br>
+            <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required><br><br>
+
+            <label for="email">Email:</label><br>
+            <input type="email" id="email" name="email" placeholder="Tu email" required><br><br>
+
+            <label for="mensaje">Mensaje:</label><br>
+            <textarea id="mensaje" name="mensaje" placeholder="Escribe tu mensaje" required></textarea><br><br>
+
+            <button type="submit">Enviar</button>
+        </form>
+    </main>
+
+    <footer>
+        <p>© 2026 Mi Sitio Web</p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- RELOJ ---
+        function actualizarReloj() {
+            const ahora = new Date();
+            let h = ahora.getHours();
+            let m = ahora.getMinutes();
+            let s = ahora.getSeconds();
+            if(h < 10) h = "0" + h;
+            if(m < 10) m = "0" + m;
+            if(s < 10) s = "0" + s;
+            document.getElementById("reloj").textContent = `${h}:${m}:${s}`;
+        }
+        setInterval(actualizarReloj, 1000);
+        actualizarReloj();
+
+        // --- CALENDARIO ---
+        function generarCalendario() {
+            const calendario = document.getElementById("calendario");
+            const ahora = new Date();
+            const mes = ahora.getMonth();
+            const año = ahora.getFullYear();
+            const diasSemana = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+            const meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+            
+            const primerDia = new Date(año, mes, 1).getDay();
+            const diasMes = new Date(año, mes+1, 0).getDate();
+            let tabla = `<h3>${meses[mes]} ${año}</h3><table><tr>`;
+            for(let d of diasSemana) tabla += `<th>${d}</th>`;
+            tabla += "</tr><tr>";
+
+            for(let i=0; i<primerDia; i++) tabla += "<td></td>";
+
+            for(let dia=1; dia<=diasMes; dia++) {
+                const hoy = new Date();
+                const claseHoy = (dia === hoy.getDate() && mes === hoy.getMonth() && año === hoy.getFullYear()) ? "hoy" : "";
+                tabla += `<td class="${claseHoy}">${dia}</td>`;
+                if((dia + primerDia) % 7 === 0) tabla += "</tr><tr>";
+            }
+
+            tabla += "</tr></table>";
+            calendario.innerHTML = tabla;
+        }
+        generarCalendario();
+    </script>
+</body>
+</html>
